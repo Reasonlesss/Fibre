@@ -19,9 +19,10 @@ public final class GameLifecycle {
     private final GameEvents events;
     private final GamePlayers players;
     private final List<GameResultListener<?>> listeners;
+    private final List<Runnable> finishers;
     private boolean closed;
 
-    GameLifecycle(Handle<Scope> scope, GameManager manager, GameIdentity identity, GameExecutor executor, GameEvents events, GamePlayers players, List<GameResultListener<?>> listeners) {
+    GameLifecycle(Handle<Scope> scope, GameManager manager, GameIdentity identity, GameExecutor executor, GameEvents events, GamePlayers players, List<GameResultListener<?>> listeners, List<Runnable> finishers) {
         this.scope = scope;
         this.manager = manager;
         this.identity = identity;
@@ -29,6 +30,7 @@ public final class GameLifecycle {
         this.events = events;
         this.players = players;
         this.listeners = List.copyOf(listeners);
+        this.finishers = List.copyOf(finishers);
     }
 
     public boolean isClosed() {
@@ -68,6 +70,10 @@ public final class GameLifecycle {
         step(failures, this.events::closeAll);
         step(failures, () -> this.scope.require().close());
         step(failures, () -> this.manager.unregister(this.identity.id()));
+        // last, once everyone has left and nothing of the game is still running
+        for (Runnable finisher : this.finishers) {
+            step(failures, finisher);
+        }
         if (!failures.isEmpty()) {
             IllegalStateException exception = new IllegalStateException(
                     "Failed to close game %s cleanly".formatted(this.identity));

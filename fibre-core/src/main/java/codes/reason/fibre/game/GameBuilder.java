@@ -16,6 +16,7 @@ public final class GameBuilder {
 
     private final List<Consumer<? super ScopeOptions>> scopeOptions = new ArrayList<>();
     private final List<GameResultListener<?>> listeners = new ArrayList<>();
+    private final List<Runnable> finishers = new ArrayList<>();
     private @Nullable Class<?> type;
     private boolean built;
 
@@ -50,6 +51,13 @@ public final class GameBuilder {
         return this;
     }
 
+    public GameBuilder whenFinished(Runnable finisher) {
+        Objects.requireNonNull(finisher, "finisher must not be null");
+        this.ensureNotBuilt();
+        this.finishers.add(finisher);
+        return this;
+    }
+
      public GameHolder build() {
          this.ensureNotBuilt();
          Class<?> type = this.type;
@@ -71,7 +79,8 @@ public final class GameBuilder {
                      executor,
                      events,
                      players,
-                     this.listeners
+                     this.listeners,
+                     this.finishers
              );
 
              // Bind components
