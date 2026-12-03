@@ -103,7 +103,7 @@ public final class GameManager {
         boolean restored = game.snapshots().apply(player);
         // a returning player stays where they left, unless that's gone or outside the game
         if (!restored || !game.contains(player.position())) {
-            this.states.place(player, game.spawn(player));
+            this.states.place(player, game.spawn());
         }
         game.players().add(player);
         return new JoinResult.Joined();

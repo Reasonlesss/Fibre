@@ -2,7 +2,6 @@ package codes.reason.fibre.game;
 
 import codes.reason.fibre.player.PlayerAdapter;
 import codes.reason.fibre.world.GameRegion;
-import codes.reason.fibre.world.GameSpawn;
 import codes.reason.fibre.world.WorldPosition;
 import codes.reason.fibre.scope.Scope;
 import java.util.List;
@@ -78,16 +77,8 @@ public final class GameHolder {
         return false;
     }
 
-    // where the player goes when they join fresh or respawn here
-    public WorldPosition spawn(PlayerAdapter<?> player) {
-        Objects.requireNonNull(player, "player must not be null");
-        GameSpawn spawn = this.scope.get(GameSpawn.class).orElse(null);
-        if (spawn != null) {
-            return spawn.spawn(player);
-        }
-        GameRegion region = this.regions.getFirst();
-        WorldPosition worldSpawn = region.world().spawn();
-        return this.contains(worldSpawn) ? worldSpawn : region.center();
+    public WorldPosition spawn() {
+        return this.regions.getFirst().center();
     }
 
     public JoinResult addPlayer(PlayerAdapter<?> player) {

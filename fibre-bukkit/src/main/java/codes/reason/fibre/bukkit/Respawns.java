@@ -2,7 +2,6 @@ package codes.reason.fibre.bukkit;
 
 import codes.reason.fibre.Fibre;
 import codes.reason.fibre.game.GameHolder;
-import codes.reason.fibre.player.PlayerAdapter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -91,7 +90,7 @@ public final class Respawns implements Listener {
         if (game == null) {
             return Optional.empty();
         }
-        return game.spawn(PlayerAdapter.of(player)).as(Location.class);
+        return game.spawn().as(Location.class);
     }
 
     private static boolean isLoaded(Location location) {
