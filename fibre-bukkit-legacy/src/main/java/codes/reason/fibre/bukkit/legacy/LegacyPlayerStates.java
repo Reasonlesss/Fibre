@@ -1,6 +1,7 @@
 package codes.reason.fibre.bukkit.legacy;
 
 import codes.reason.fibre.bukkit.Respawns;
+import codes.reason.fibre.bukkit.legacy.nms.DataWatchers;
 import codes.reason.fibre.platform.PlayerStates;
 import codes.reason.fibre.player.PlayerAdapter;
 import codes.reason.fibre.player.PlayerSnapshot;
@@ -212,7 +213,10 @@ final class LegacyPlayerStates implements PlayerStates {
             float fallDistance,
             int air,
             int maxAir,
-            int maxNoDamageTicks) {
+            int maxNoDamageTicks,
+            byte arrowsInBody) {
+
+        private static final int ARROWS_IN_BODY = 9;
 
         @SuppressWarnings("deprecation")
         static Stats capture(Player player) {
@@ -227,7 +231,8 @@ final class LegacyPlayerStates implements PlayerStates {
                     player.getFallDistance(),
                     player.getRemainingAir(),
                     player.getMaximumAir(),
-                    player.getMaximumNoDamageTicks());
+                    player.getMaximumNoDamageTicks(),
+                    DataWatchers.getByte(player, ARROWS_IN_BODY));
         }
 
         @SuppressWarnings("deprecation")
@@ -242,6 +247,7 @@ final class LegacyPlayerStates implements PlayerStates {
             player.setMaximumAir(300);
             player.setRemainingAir(300);
             player.setMaximumNoDamageTicks(20);
+            DataWatchers.set(player, ARROWS_IN_BODY, (byte) 0);
         }
 
         @SuppressWarnings("deprecation")
@@ -257,6 +263,7 @@ final class LegacyPlayerStates implements PlayerStates {
             player.setMaximumAir(this.maxAir);
             player.setRemainingAir(this.air);
             player.setMaximumNoDamageTicks(this.maxNoDamageTicks);
+            DataWatchers.set(player, ARROWS_IN_BODY, this.arrowsInBody);
         }
     }
 
