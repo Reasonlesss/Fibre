@@ -12,6 +12,8 @@ final class ProcessorHelper {
 
     // members of the generated _Managed classes
     static final String CREATE = "create";
+    static final String GET = "get";
+    static final String SCOPE = "scope";
     static final String IDENTITY_FIELD = "IDENTITY";
 
     private ProcessorHelper() {
@@ -19,10 +21,6 @@ final class ProcessorHelper {
 
     static ClassName managedName(TypeElement type) {
         return suffixed(type, "_Managed");
-    }
-
-    static ClassName blueprintName(TypeElement type) {
-        return suffixed(type, "_Blueprint");
     }
 
     static String decapitalize(String name) {

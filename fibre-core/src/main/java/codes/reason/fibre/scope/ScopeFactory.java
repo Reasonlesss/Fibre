@@ -1,7 +1,6 @@
 package codes.reason.fibre.scope;
 
 import codes.reason.fibre.Fibre;
-import codes.reason.fibre.scope.blueprint.ScopeBlueprint;
 import codes.reason.fibre.scope.identity.Identity;
 import codes.reason.fibre.plugin.ScopePlugin;
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ final class ScopeFactory {
     static Scope create(@Nullable Scope parent, Class<?> type, Consumer<? super ScopeOptions> configure) {
         Objects.requireNonNull(type, "type must not be null");
         Objects.requireNonNull(configure, "options must not be null");
-        ScopeBlueprint blueprint = ScopeBlueprint.of(type);
+        ScopeType scopeType = ScopeType.of(type);
 
         ScopeOptions options = new ScopeOptions();
         configure.accept(options);
@@ -43,7 +42,7 @@ final class ScopeFactory {
         }
         inject.end();
 
-        blueprint.apply(builder);
+        scopeType.apply(builder);
         Scope scope = builder.build(plugins);
 
         ScopeSetup setup = new ScopeSetup(scope);

@@ -7,7 +7,9 @@ import codes.reason.fibre.scope.member.BoundField;
 import codes.reason.fibre.scope.member.BoundMethod;
 import codes.reason.fibre.plugin.ScopePlugin;
 import java.lang.annotation.Annotation;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
@@ -20,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 public final class ScopeBuilder extends ScopeContext {
 
     private final List<ScopeLifecycle> lifecycles = new ArrayList<>();
+    private final Deque<Runnable> deferred = new ArrayDeque<>();
     private final Handle<Scope> handle;
     private boolean done;
 
@@ -88,6 +91,14 @@ public final class ScopeBuilder extends ScopeContext {
         return this.handle.map(scope -> scope.require(identity));
     }
 
+    // run once everything else in the scope is built, before the scope itself is
+    public ScopeBuilder defer(Runnable task) {
+        Objects.requireNonNull(task, "task must not be null");
+        this.ensureNotDone();
+        this.deferred.add(task);
+        return this;
+    }
+
     public ScopeBuilder lifecycle(List<Runnable> enter, List<Runnable> exit) {
         Objects.requireNonNull(enter, "enter must not be null");
         Objects.requireNonNull(exit, "exit must not be null");
@@ -98,6 +109,10 @@ public final class ScopeBuilder extends ScopeContext {
 
     Scope build(List<ScopePlugin> plugins) {
         this.ensureNotDone();
+        // a deferred task can defer more
+        while (!this.deferred.isEmpty()) {
+            this.deferred.remove().run();
+        }
         this.done = true;
         return new Scope(
                 this.parent,
@@ -121,7 +136,7 @@ public final class ScopeBuilder extends ScopeContext {
 
     private void ensureNotDone() {
         if (this.done) {
-            throw new IllegalStateException("Blueprint stage has already ended");
+            throw new IllegalStateException("The scope has already been built");
         }
     }
 }

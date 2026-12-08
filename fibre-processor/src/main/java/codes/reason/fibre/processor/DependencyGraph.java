@@ -51,7 +51,8 @@ final class DependencyGraph {
                 .toList();
     }
 
-    @Nullable ManagedClass resolve(ManagedClass.Dependency dependency, ManagedClass root) {
+    // a null root resolves outside of any scope, where only managed classes are fetched
+    @Nullable ManagedClass resolve(ManagedClass.Dependency dependency, @Nullable ManagedClass root) {
         DeclaredType type = dependency.identityType();
         ManagedClass managed = this.find((TypeElement) type.asElement());
         if (managed == null || !inScope(managed, root) || !Objects.equals(managed.name(), dependency.identityName())) {
@@ -62,7 +63,7 @@ final class DependencyGraph {
         return parameterised ? managed : null;
     }
 
-    List<ManagedClass> implementations(DeclaredType type, ManagedClass root) {
+    List<ManagedClass> implementations(DeclaredType type, @Nullable ManagedClass root) {
         return this.classes.values().stream()
                 .filter(managed -> inScope(managed, root) && !managed.isGeneric())
                 .filter(managed -> this.types.isAssignable(managed.type().asType(), type))
@@ -109,7 +110,7 @@ final class DependencyGraph {
         return managed != null ? managed : this.libraries.get(type);
     }
 
-    private static boolean inScope(ManagedClass managed, ManagedClass root) {
+    private static boolean inScope(ManagedClass managed, @Nullable ManagedClass root) {
         return managed.kind() != ManagedClass.Kind.SCOPE || managed == root;
     }
 

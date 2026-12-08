@@ -62,21 +62,18 @@ public final class FibreProcessor extends AbstractProcessor {
             libraries.addAll(found);
         }
         DependencyGraph graph = new DependencyGraph(this.processingEnv.getTypeUtils(), built, libraries);
-        List<ManagedClass> scopes = built.stream()
+        boolean acyclic = built.stream()
                 .filter(managed -> managed.kind() == ManagedClass.Kind.SCOPE)
-                .filter(root -> ProcessorCycleStep.check(this.processingEnv.getMessager(), graph, root))
-                .toList();
-        if (valid.size() != collected.size()) {
+                .map(root -> ProcessorCycleStep.check(this.processingEnv.getMessager(), graph, root))
+                .reduce(true, Boolean::logicalAnd);
+        if (valid.size() != collected.size() || !acyclic) {
             // a scope could depend on any invalid class, so don't generate code that would only add more errors
             return false;
         }
 
         // library classes already have their _Managed class
         for (ManagedClass managed : built) {
-            this.write(ProcessorManageGenerationStep.generate(this.processingEnv.getTypeUtils(), managed), managed.type());
-        }
-        for (ManagedClass root : scopes) {
-            this.write(ProcessorScopeGenerationStep.generate(graph, root), root.type());
+            this.write(ProcessorManageGenerationStep.generate(this.processingEnv.getTypeUtils(), graph, managed), managed.type());
         }
         return false;
     }
