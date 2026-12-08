@@ -2,6 +2,7 @@ package codes.reason.fibre.builtin.state;
 
 import codes.reason.fibre.scope.Handle;
 import codes.reason.fibre.scope.Scope;
+import codes.reason.fibre.scope.ScopeOptions;
 import codes.reason.fibre.scope.annotations.Enter;
 import codes.reason.fibre.scope.annotations.Exit;
 import codes.reason.fibre.scope.annotations.Managed;
@@ -9,6 +10,8 @@ import codes.reason.fibre.scope.annotations.Use;
 import codes.reason.fibre.scope.identity.Identity;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.Objects;
+import java.util.function.Consumer;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -39,6 +42,17 @@ public final class State<T> {
     }
 
     public void set(Class<? extends T> type) {
+        this.set(type, options -> {});
+    }
+
+    @SuppressWarnings("unchecked")
+    public <D> void set(Class<? extends T> type, D data) {
+        Objects.requireNonNull(data, "data must not be null");
+        this.set(type, options -> options.bind((Class<D>) data.getClass(), data));
+    }
+
+    public void set(Class<? extends T> type, Consumer<? super ScopeOptions> options) {
+        Objects.requireNonNull(options, "options must not be null");
         if (!this.type.isAssignableFrom(type)) {
             throw new IllegalArgumentException("%s is not a %s".formatted(type.getName(), this.type.getSimpleName()));
         }
@@ -47,7 +61,10 @@ public final class State<T> {
         if (generation != this.generation) {
             return;
         }
-        Scope scope = this.owner.require().child(type, options -> options.plugin(this.transitions));
+        Scope scope = this.owner.require().child(type, child -> {
+            options.accept(child);
+            child.plugin(this.transitions);
+        });
         if (generation != this.generation || scope.isClosed()) {
             scope.close();
             return;
@@ -63,6 +80,11 @@ public final class State<T> {
     @SuppressWarnings("unchecked")
     void transition(Class<?> type) {
         this.set((Class<? extends T>) type);
+    }
+
+    @SuppressWarnings("unchecked")
+    void transition(Next<?> next) {
+        this.set((Class<? extends T>) next.type(), next.options());
     }
 
     @Enter

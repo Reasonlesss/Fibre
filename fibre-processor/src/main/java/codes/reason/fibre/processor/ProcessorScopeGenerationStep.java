@@ -81,8 +81,15 @@ final class ProcessorScopeGenerationStep {
         CodeBlock.Builder create = CodeBlock.builder()
                 .add("$T.$N(builder, $L", ProcessorHelper.managedName(managed.type()), ProcessorHelper.CREATE, identity);
         arguments.forEach(argument -> create.add(", $L", argument));
-        // var, since the class may not be visible here
-        this.apply.addStatement("var $N = $L)", name, create.build());
+        create.add(")");
+        if (managed.kind() == ManagedClass.Kind.MANAGED) {
+            // only built when no scope up the chain has one, so a child shares its parent's rather than making a
+            // second copy with its own listeners and lifecycle
+            this.apply.addStatement("var $N = builder.getOrPut($L, () -> $L)", name, identity, create.build());
+        } else {
+            // var, since the class may not be visible here
+            this.apply.addStatement("var $N = $L", name, create.build());
+        }
 
         this.built.add(managed);
         if (managed.kind() != ManagedClass.Kind.MANAGED_MANY) {

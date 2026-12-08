@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Supplier;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -61,6 +63,19 @@ public final class ScopeBuilder extends ScopeContext {
         this.ensureNotDone();
         ScopeHelper.add(this.fieldsByAnnotation, field, QueryableField.class, annotations);
         return this;
+    }
+
+    public <T> T getOrPut(Identity<T> identity, Supplier<? extends T> create) {
+        Objects.requireNonNull(identity, "identity must not be null");
+        Objects.requireNonNull(create, "create must not be null");
+        // what this scope or a parent already has, or else what create makes, bound here
+        Optional<T> existing = this.get(identity);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        T value = Objects.requireNonNull(create.get(), "create must not return null");
+        this.bind(identity, value);
+        return value;
     }
 
     // resolves once the scope is built, so values bound later in the scope can be referred to

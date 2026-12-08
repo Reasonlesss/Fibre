@@ -13,6 +13,7 @@ import java.util.Optional;
 @QueryableMethod({
         @Signature(returns = boolean.class),
         @Signature(returns = Class.class),
+        @Signature(returns = Next.class),
         @Signature(returns = Optional.class)
 })
 public @interface Transition {

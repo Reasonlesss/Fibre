@@ -36,7 +36,7 @@ final class StateTransitionPlugin implements ScopePlugin {
         GameExecutor executor = setup.require(GameExecutor.class);
         setup.closeable(fibre.platform().scheduler().runRepeating(0L, 1L, () -> executor.execute(() -> {
             for (Target target : targets) {
-                Class<?> next = target.get();
+                Next<?> next = target.get();
                 if (scope.isClosed()) {
                     return;
                 }
@@ -56,24 +56,42 @@ final class StateTransitionPlugin implements ScopePlugin {
             method.signature()
                     .returns(boolean.class)
                     .check("@Transition with a target");
+            Next<?> next = Next.to(to);
             //noinspection DataFlowIssue
-            return () -> (boolean) method.invoke() ? to : null;
+            return () -> (boolean) method.invoke() ? next : null;
         }
         if (returns == Optional.class) {
             return () -> ((Optional<?>) Objects.requireNonNull(method.invoke()))
-                    .map(Class.class::cast)
+                    .map(StateTransitionPlugin::next)
                     .orElse(null);
+        }
+        if (returns == Next.class) {
+            return () -> (Next<?>) method.invoke();
         }
         method.signature()
                 .returns(Class.class)
                 .check("@Transition without a target");
-        return () -> (Class<?>) method.invoke();
+        return () -> {
+            Class<?> type = (Class<?>) method.invoke();
+            return type != null ? Next.to(type) : null;
+        };
+    }
+
+    // an Optional can hold either a state's class or a Next
+    private static Next<?> next(Object value) {
+        if (value instanceof Next<?> next) {
+            return next;
+        }
+        if (value instanceof Class<?> type) {
+            return Next.to(type);
+        }
+        throw new IllegalStateException("@Transition returned an Optional of %s, not a Class or Next".formatted(value.getClass().getName()));
     }
 
     @FunctionalInterface
     private interface Target {
 
-        @Nullable Class<?> get() throws Throwable;
+        @Nullable Next<?> get() throws Throwable;
 
     }
 

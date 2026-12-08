@@ -133,7 +133,8 @@ final class ProcessorManageGenerationStep {
                 type, instance, this.owner, this.arguments(this.managed.constructorDependencies()));
         if (this.managed.kind() == ManagedClass.Kind.MANAGED_MANY) {
             create.addStatement("builder.instance($N)", instance);
-        } else {
+        } else if (this.managed.kind() == ManagedClass.Kind.SCOPE) {
+            // a single managed class is bound by the blueprint's getOrPut instead
             create.addStatement("builder.bind(identity, $N)", instance);
         }
 
