@@ -19,6 +19,7 @@ final class Annotations {
     static final String QUERYABLE_METHOD = "codes.reason.fibre.scope.annotations.QueryableMethod";
     static final String QUERYABLE_FIELD = "codes.reason.fibre.scope.annotations.QueryableField";
     static final String USE = "codes.reason.fibre.scope.annotations.Use";
+    static final String CONFIGURE = "codes.reason.fibre.scope.annotations.Configure";
     static final String ENTER = "codes.reason.fibre.scope.annotations.Enter";
     static final String EXIT = "codes.reason.fibre.scope.annotations.Exit";
     static final String MANAGED = "codes.reason.fibre.scope.annotations.Managed";

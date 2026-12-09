@@ -99,11 +99,12 @@ public final class ScopeBuilder extends ScopeContext {
         return this;
     }
 
-    public ScopeBuilder lifecycle(List<Runnable> enter, List<Runnable> exit) {
+    public ScopeBuilder lifecycle(List<Runnable> configure, List<Runnable> enter, List<Runnable> exit) {
+        Objects.requireNonNull(configure, "configure must not be null");
         Objects.requireNonNull(enter, "enter must not be null");
         Objects.requireNonNull(exit, "exit must not be null");
         this.ensureNotDone();
-        this.lifecycles.add(new ScopeLifecycle(enter, exit));
+        this.lifecycles.add(new ScopeLifecycle(configure, enter, exit));
         return this;
     }
 

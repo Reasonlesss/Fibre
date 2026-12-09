@@ -230,8 +230,10 @@ final class ProcessorManageGenerationStep {
             }
         }
 
-        if (!this.managed.enterMethods().isEmpty() || !this.managed.exitMethods().isEmpty()) {
-            create.addStatement("builder.lifecycle($T.of($L), $T.of($L))",
+        if (!this.managed.configureMethods().isEmpty() || !this.managed.enterMethods().isEmpty()
+                || !this.managed.exitMethods().isEmpty()) {
+            create.addStatement("builder.lifecycle($T.of($L), $T.of($L), $T.of($L))",
+                    List.class, this.methodReferences(instance, this.managed.configureMethods()),
                     List.class, this.methodReferences(instance, this.managed.enterMethods()),
                     List.class, this.methodReferences(instance, this.managed.exitMethods()));
         }
@@ -325,7 +327,8 @@ final class ProcessorManageGenerationStep {
     private CodeBlock boundMethod(String instance, ExecutableElement method) {
         List<? extends VariableElement> parameters = method.getParameters();
         // the lookup only sees what the class declares itself, so look an inherited method up where it's declared
-        CodeBlock.Builder lookup = CodeBlock.builder().add("$T.lookup($T.class, $S", BOUND_METHOD, method.getEnclosingElement(), method.getSimpleName());
+        CodeBlock.Builder lookup = CodeBlock.builder().add("$T.lookup($T.class, $S", BOUND_METHOD,
+                this.erasure(method.getEnclosingElement().asType()), method.getSimpleName());
         CodeBlock.Builder call = CodeBlock.builder().add("(($T) target).$N(", this.owner, method.getSimpleName().toString());
         for (int i = 0; i < parameters.size(); i++) {
             TypeName parameter = this.erasure(parameters.get(i).asType());
@@ -347,7 +350,7 @@ final class ProcessorManageGenerationStep {
                 ? CodeBlock.of("null")
                 : CodeBlock.of("(target, value) -> (($T) target).$N = ($T) value", this.owner, name, this.erasure(field.asType()));
         return CodeBlock.of("new $T($N, $T.class, $T.lookup($T.class, $S), target -> (($T) target).$N, $L)",
-                BOUND_FIELD, instance, this.owner, BOUND_FIELD, field.getEnclosingElement(), name, this.owner, name, setter);
+                BOUND_FIELD, instance, this.owner, BOUND_FIELD, this.erasure(field.getEnclosingElement().asType()), name, this.owner, name, setter);
     }
 
     private TypeName erasure(TypeMirror type) {

@@ -23,6 +23,7 @@ final class ProcessorCollectorStep {
         List<ExecutableElement> useConstructors = new ArrayList<>();
         ExecutableElement noArgsConstructor = null;
         List<ManagedClass.Injection> injections = new ArrayList<>();
+        List<ExecutableElement> configureMethods = new ArrayList<>();
         List<ExecutableElement> enterMethods = new ArrayList<>();
         List<ExecutableElement> exitMethods = new ArrayList<>();
         List<ManagedClass.Queried> queried = new ArrayList<>();
@@ -39,6 +40,9 @@ final class ProcessorCollectorStep {
         for (Element enclosed : members(elements, type)) {
             if (Annotations.has(enclosed, Annotations.USE)) {
                 injections.add(new ManagedClass.Injection(enclosed));
+            }
+            if (enclosed instanceof ExecutableElement method && Annotations.has(method, Annotations.CONFIGURE)) {
+                configureMethods.add(method);
             }
             if (enclosed instanceof ExecutableElement method && Annotations.has(method, Annotations.ENTER)) {
                 enterMethods.add(method);
@@ -64,6 +68,7 @@ final class ProcessorCollectorStep {
                 List.copyOf(useConstructors),
                 noArgsConstructor,
                 List.copyOf(injections),
+                List.copyOf(configureMethods),
                 List.copyOf(enterMethods),
                 List.copyOf(exitMethods),
                 List.copyOf(queried),

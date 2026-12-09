@@ -27,6 +27,7 @@ record ManagedClass(
         List<ExecutableElement> useConstructors,
         @Nullable ExecutableElement noArgsConstructor,
         List<Injection> injections,
+        List<ExecutableElement> configureMethods,
         List<ExecutableElement> enterMethods,
         List<ExecutableElement> exitMethods,
         List<Queried> queried,
@@ -87,6 +88,7 @@ record ManagedClass(
         return Stream.of(
                 Stream.<Element>ofNullable(this.constructor()),
                 this.injections.stream().map(Injection::member),
+                this.configureMethods.stream(),
                 this.enterMethods.stream(),
                 this.exitMethods.stream(),
                 this.queried.stream().map(Queried::member),

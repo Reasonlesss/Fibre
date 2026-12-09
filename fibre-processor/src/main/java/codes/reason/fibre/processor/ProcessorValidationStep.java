@@ -122,6 +122,7 @@ final class ProcessorValidationStep {
         }
         this.checkUnique(managed);
 
+        managed.configureMethods().stream().filter(method -> this.isOwnMember(managed, method)).forEach(method -> this.checkRunnable(method, "@Configure"));
         managed.enterMethods().stream().filter(method -> this.isOwnMember(managed, method)).forEach(method -> this.checkRunnable(method, "@Enter"));
         managed.exitMethods().stream().filter(method -> this.isOwnMember(managed, method)).forEach(method -> this.checkRunnable(method, "@Exit"));
 

@@ -59,6 +59,16 @@ final class ScopeFactory {
 
         // before entering, so @Enter methods can already use it
         scope.handle.set(scope);
+        // every lifecycle is configured before any is entered, so whatever uses something can set it up before it starts
+        for (ScopeLifecycle lifecycle : scope.lifecycles) {
+            for (Runnable method : lifecycle.configure()) {
+                try {
+                    method.run();
+                } catch (Throwable t) {
+                    throw closeAfter(scope, new IllegalStateException("Failed to configure scope", t));
+                }
+            }
+        }
         // a lifecycle counts as entered as soon as it starts, so its exits run even if one of its enters fails or
         // closes the scope; once the scope is closed, nothing further is entered
         entering:
