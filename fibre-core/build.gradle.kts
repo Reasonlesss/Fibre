@@ -5,7 +5,7 @@ plugins {
 
 dependencies {
     compileOnlyApi("org.jspecify:jspecify:1.0.0")
-    compileOnlyApi("net.kyori:adventure-api:5.2.0")
+    compileOnlyApi("net.kyori:adventure-api:4.8.1")
 
     annotationProcessor(project(":fibre-processor"))
 }
