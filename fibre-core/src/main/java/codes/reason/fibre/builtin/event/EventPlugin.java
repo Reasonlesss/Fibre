@@ -33,7 +33,9 @@ public final class EventPlugin implements ScopePlugin {
             Class<?> type = method.method().getParameterTypes()[0];
             Listen listen = method.method().getAnnotation(Listen.class);
             EventOrder order = listen.order();
-            if (listen.global() && GameEvent.class.isAssignableFrom(type)) {
+            // read once, as an annotation's values are reflective calls and this one is checked on every event
+            boolean global = listen.global();
+            if (global && GameEvent.class.isAssignableFrom(type)) {
                 // run in the firing game's executor, which reports a failure to that game
                 setup.closeable(fibre.events().register(type.asSubclass(GameEvent.class), order,
                         (_, event) -> method.invoke(event)));
@@ -59,7 +61,7 @@ public final class EventPlugin implements ScopePlugin {
                 if (!platform.isServerThread()) {
                     return;
                 }
-                if (listen.global()) {
+                if (global) {
                     executor.execute(() -> method.invoke(event));
                     return;
                 }
