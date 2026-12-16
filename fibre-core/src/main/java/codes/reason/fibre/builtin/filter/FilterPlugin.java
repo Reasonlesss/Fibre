@@ -49,11 +49,7 @@ public final class FilterPlugin implements ScopePlugin {
 
     // a scope holding objects of a value's type only lets its own through, e.g. a player's scope only its player
     private static boolean isOwn(Scope scope, Object value) {
-        // the exact class, since a broad one like Object would match everything the scope holds
-        List<?> own = scope.localList(value.getClass()).stream()
-                .filter(candidate -> candidate.getClass() == value.getClass())
-                .toList();
-        return own.isEmpty() || own.contains(value);
+        return scope.holdsOwnOrNone(value);
     }
 
     // a filter that fails rejects, so a broken filter doesn't let everything through

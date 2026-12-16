@@ -91,6 +91,23 @@ abstract sealed class ScopeContext permits Scope, ScopeBuilder, ScopeSetup {
         return Collections.unmodifiableList(result);
     }
 
+    public final boolean holdsOwnOrNone(Object value) {
+        Objects.requireNonNull(value, "value must not be null");
+        // the exact class, since a broad one like Object would match everything the scope holds. Checked on every
+        // event each listening scope sees, so it allocates nothing.
+        Class<?> type = value.getClass();
+        boolean holdsType = false;
+        for (Object held : this.instances) {
+            if (held.getClass() == type) {
+                if (held.equals(value)) {
+                    return true;
+                }
+                holdsType = true;
+            }
+        }
+        return !holdsType;
+    }
+
     private <T> void collect(Class<T> type, List<T> result) {
         for (Object value : this.instances) {
             if (type.isInstance(value)) {
