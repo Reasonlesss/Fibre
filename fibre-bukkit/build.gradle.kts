@@ -9,7 +9,7 @@ dependencies {
     api(project(":fibre-core"))
     runtimeOnly(project(":fibre-bukkit-legacy"))
     runtimeOnly(project(":fibre-bukkit-paper"))
-    compileOnly("net.kyori:adventure-api:4.8.1")
+    compileOnly("net.kyori:adventure-api:5.2.0")
     compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT")
 }
 
