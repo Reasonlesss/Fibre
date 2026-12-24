@@ -55,7 +55,7 @@ final class DependencyGraph {
     @Nullable ManagedClass resolve(ManagedClass.Dependency dependency, @Nullable ManagedClass root) {
         DeclaredType type = dependency.identityType();
         ManagedClass managed = this.find((TypeElement) type.asElement());
-        if (managed == null || !inScope(managed, root) || !Objects.equals(managed.name(), dependency.identityName())) {
+        if (managed == null || !inScope(managed, root) || !matchesName(managed, dependency.identityName())) {
             return null;
         }
         boolean parameterised = type.getTypeArguments().size() == managed.type().getTypeParameters().size()
@@ -108,6 +108,14 @@ final class DependencyGraph {
     private @Nullable ManagedClass find(TypeElement type) {
         ManagedClass managed = this.classes.get(type);
         return managed != null ? managed : this.libraries.get(type);
+    }
+
+    // an unnamed managed class can be used under any name, each of which is its own instance
+    private static boolean matchesName(ManagedClass managed, @Nullable String name) {
+        if (managed.kind() == ManagedClass.Kind.MANAGED && managed.name() == null) {
+            return true;
+        }
+        return Objects.equals(managed.name(), name);
     }
 
     private static boolean inScope(ManagedClass managed, @Nullable ManagedClass root) {
