@@ -3,7 +3,6 @@ package codes.reason.fibre.processor;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
@@ -92,9 +91,8 @@ final class ProcessorCollectorStep {
 
     private static List<ManagedClass.Kind> kinds(TypeElement type) {
         List<ManagedClass.Kind> kinds = new ArrayList<>();
-        AnnotationMirror managed = Annotations.findInherited(type, Annotations.MANAGED);
-        if (managed != null) {
-            kinds.add(Boolean.TRUE.equals(Annotations.value(managed, "many")) ? ManagedClass.Kind.MANAGED_MANY : ManagedClass.Kind.MANAGED);
+        if (Annotations.inherits(type, Annotations.MANAGED)) {
+            kinds.add(ManagedClass.Kind.MANAGED);
         }
         if (Annotations.inherits(type, Annotations.GAME)) {
             kinds.add(ManagedClass.Kind.SCOPE);

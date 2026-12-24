@@ -133,8 +133,8 @@ final class ProcessorManageGenerationStep {
         return variables.isEmpty() ? this.owner : ParameterizedTypeName.get(this.owner, variables.toArray(TypeName[]::new));
     }
 
-    // a single class is shared with any scope up the chain that already has one, so its dependencies are only
-    // fetched when it's really built; a many class is built for each class that uses it
+    // a managed class is shared with any scope up the chain that already has one, so its dependencies are only
+    // fetched when it's really built
     private MethodSpec get() {
         List<TypeVariableName> variables = this.variables();
         TypeName type = this.selfType(variables);
@@ -144,9 +144,6 @@ final class ProcessorManageGenerationStep {
                 .returns(type)
                 .addParameter(ProcessorHelper.SCOPE_BUILDER, "builder")
                 .addParameter(ParameterizedTypeName.get(IDENTITY, type), "identity");
-        if (this.managed.kind() == ManagedClass.Kind.MANAGED_MANY) {
-            return get.addStatement("return $N(builder, identity)", ProcessorHelper.CREATE).build();
-        }
         return get.addStatement("return builder.getOrPut(identity, () -> $N(builder, identity))", ProcessorHelper.CREATE).build();
     }
 
@@ -213,10 +210,8 @@ final class ProcessorManageGenerationStep {
         String instance = this.names.newName(ProcessorHelper.decapitalize(this.owner.simpleName()));
         create.addStatement(variables.isEmpty() ? "$T $N = new $T($L)" : "$T $N = new $T<>($L)",
                 type, instance, this.owner, this.arguments(this.managed.constructorDependencies()));
-        if (this.managed.kind() == ManagedClass.Kind.MANAGED_MANY) {
-            create.addStatement("builder.instance($N)", instance);
-        } else if (this.managed.kind() == ManagedClass.Kind.SCOPE) {
-            // a single managed class is bound by get's getOrPut instead
+        if (this.managed.kind() == ManagedClass.Kind.SCOPE) {
+            // a managed class is bound by get's getOrPut instead
             create.addStatement("builder.bind(identity, $N)", instance);
         }
 

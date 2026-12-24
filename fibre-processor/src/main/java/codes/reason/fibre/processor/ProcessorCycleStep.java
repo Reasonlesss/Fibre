@@ -65,15 +65,7 @@ final class ProcessorCycleStep {
         }
         this.path.removeLast();
         this.done.add(node);
-        for (DependencyGraph.Node handled : this.graph.handled(node, this.root)) {
-            if (handled instanceof ManagedClass managed && managed.kind() == ManagedClass.Kind.MANAGED_MANY) {
-                this.messager.printMessage(Diagnostic.Kind.ERROR,
-                        "A Handle can't refer to %s since many of it are built, use a List instead".formatted(managed.describe()),
-                        element(node));
-                return false;
-            }
-            this.handled.add(handled);
-        }
+        this.handled.addAll(this.graph.handled(node, this.root));
         return true;
     }
 

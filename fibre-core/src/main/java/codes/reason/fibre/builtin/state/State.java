@@ -16,7 +16,7 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked
-@Managed(many = true)
+@Managed
 public final class State<T> {
 
     private final Handle<Scope> owner;

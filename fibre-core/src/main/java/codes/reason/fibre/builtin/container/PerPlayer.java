@@ -21,7 +21,7 @@ import java.util.List;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
-@Managed(many = true)
+@Managed
 public final class PerPlayer<T> implements Iterable<T> {
 
     public static final Identity<PlayerAdapter<?>> PLAYER = new TokenIdentity<>() {

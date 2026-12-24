@@ -103,7 +103,6 @@ record ManagedClass(
 
     enum Kind {
         MANAGED,
-        MANAGED_MANY,
         SCOPE
     }
 

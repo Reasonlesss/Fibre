@@ -12,7 +12,7 @@ import java.util.Iterator;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
-@Managed(many = true)
+@Managed
 public final class PerEntity<T> implements Iterable<T> {
 
     public static final Identity<EntityAdapter<?>> ENTITY = new TokenIdentity<>() {
